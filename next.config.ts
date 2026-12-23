@@ -7,6 +7,9 @@ import { PAGES } from './lib/pages'
  */
 const pageRewrites = PAGES.map(({ path, file }) => ({ source: path, destination: `/_site/${file}` }))
 
+// The New Year books (/2027/<code>) are a separate static site, served under this address.
+const BOOKS = 'https://voeux-2027-liart.vercel.app'
+
 const REVALIDATE = 'public, max-age=0, must-revalidate'
 
 const nextConfig: NextConfig = {
@@ -15,7 +18,11 @@ const nextConfig: NextConfig = {
 
   async rewrites() {
     // beforeFiles: checked before the app's own routes and the public folder.
-    return { beforeFiles: pageRewrites, afterFiles: [], fallback: [] }
+    return {
+      beforeFiles: [...pageRewrites, { source: '/2027/:path+', destination: `${BOOKS}/2027/:path+` }],
+      afterFiles: [],
+      fallback: [],
+    }
   },
 
   async redirects() {
